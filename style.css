@@ -1,0 +1,391 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #0b0d10;
+  color: #e8ecf1;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+#game-container {
+  position: relative;
+}
+
+#game {
+  display: block;
+  width: min(1100px, 96vw);
+  height: min(620px, 72vh);
+  border-radius: 10px;
+  outline: none;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ── HUD overlay ──────────────────────────────────────────────── */
+
+#hud {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+#hud-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 700 28px system-ui, sans-serif;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+#hud-blue { color: #4b8dff; }
+#hud-sep { color: rgba(255, 255, 255, 0.35); font-weight: 400; font-size: 20px; }
+#hud-red { color: #ff6b6b; }
+
+#hud-mvp {
+  font: 600 11px system-ui, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  min-height: 16px;
+}
+
+#hud-goal {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 600 26px system-ui, sans-serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  animation: goal-pop 0.3s ease-out;
+}
+
+@keyframes goal-pop {
+  from { transform: translateX(-50%) scale(1.4); opacity: 0.4; }
+  to   { transform: translateX(-50%) scale(1);   opacity: 1; }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.controls button {
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: #e8ecf1;
+  background: #1a222c;
+}
+
+.controls button:hover {
+  background: #232d3a;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid #4b8dff;
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0;
+  max-width: 720px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(232, 236, 241, 0.72);
+}
+
+code {
+  color: #f2c14e;
+}
+
+/* ── Debug panels ──────────────────────────────────────────────── */
+
+#game-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.debug-panel {
+  width: 200px;
+  flex-shrink: 0;
+  background: rgba(15, 15, 30, 0.92);
+  border-radius: 8px;
+  padding: 4px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-y: auto;
+  max-height: min(620px, 72vh);
+}
+
+.debug-panel[hidden] {
+  display: none;
+}
+
+#debug-panel-left {
+  border: 1px solid rgba(75, 141, 255, 0.3);
+}
+
+#debug-panel-right {
+  border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+/* ── Manager header ────────────────────────────────────────── */
+
+.debug-manager {
+  padding: 5px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: default;
+  transition: background 0.1s;
+}
+
+.debug-manager[data-team="0"]:hover,
+.debug-manager[data-team="0"].hovered {
+  background: rgba(75, 141, 255, 0.1);
+}
+
+.debug-manager[data-team="1"]:hover,
+.debug-manager[data-team="1"].hovered {
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.debug-mgr-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.debug-strategy {
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.debug-manager[data-team="0"] .debug-strategy { color: #9dc4ff; }
+.debug-manager[data-team="1"] .debug-strategy { color: #ffb3b3; }
+
+.mgr-reaction-badge {
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 0;
+}
+.mgr-reaction-badge.reaction-neutral  { color: #666; }
+.mgr-reaction-badge.reaction-positive { color: #b4e8b4; }
+.mgr-reaction-badge.reaction-negative { color: #f0a0a0; }
+
+.debug-mgr-stats {
+  margin-left: auto;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  color: #888;
+}
+
+.debug-mgr-stats .mgr-goals { color: #6fcf6f; font-weight: 600; }
+.debug-mgr-stats .mgr-conceded { color: #e06060; font-weight: 600; }
+
+.debug-manager-detail {
+  margin-top: 4px;
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.debug-manager.expanded .debug-manager-detail {
+  display: flex;
+}
+
+/* ── Player rows ───────────────────────────────────────────── */
+
+.debug-row {
+  padding: 3px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: default;
+  transition: background 0.1s;
+}
+
+.debug-row:last-child {
+  border-bottom: none;
+}
+
+.debug-row[data-team="0"]:hover,
+.debug-row[data-team="0"].hovered {
+  background: rgba(75, 141, 255, 0.1);
+}
+
+.debug-row[data-team="1"]:hover,
+.debug-row[data-team="1"].hovered {
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.debug-row-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.debug-line-1 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.debug-drift-arrow {
+  font-size: 8px;
+}
+
+.drift-up { color: #6fcf6f; }
+.drift-down { color: #e06060; }
+.drift-neutral { color: #555; }
+
+.debug-id {
+  font-weight: 700;
+  opacity: 0.5;
+  font-size: 10px;
+}
+
+.debug-line-2 {
+  display: flex;
+  flex-direction: column;
+  padding-left: 14px;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  color: #aaa;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.debug-line-3 {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-left: 14px;
+}
+
+.debug-row[data-team="0"] .debug-role { color: #9dc4ff; }
+.debug-row[data-team="1"] .debug-role { color: #ffb3b3; }
+
+.debug-role {
+  font-weight: 600;
+}
+
+.debug-intent {
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.intent-shoot { color: #ffdc3c; }
+.intent-pass { color: #78dcff; }
+
+/* ── Expandable detail ─────────────────────────────────────── */
+
+.debug-row-detail {
+  display: none;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.debug-row.expanded .debug-row-detail {
+  display: block;
+}
+
+.debug-row.expanded {
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ── Mods & sections ───────────────────────────────────────── */
+
+.debug-mods {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.debug-mod-entry {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.mod-label {
+  color: #888;
+  font-weight: 400;
+}
+
+.mod-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-baseline { color: #555; }
+.mod-above { color: #6fcf6f; }
+.mod-below { color: #e06060; }
+
+.debug-section {
+  margin-top: 4px;
+}
+
+.debug-section:empty {
+  margin: 0;
+}
+
+.debug-section-label {
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #666;
+  margin-bottom: 1px;
+}
+
+.debug-bias-row {
+  display: flex;
+  gap: 8px;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bias-zone {
+  color: #888;
+  font-weight: 400;
+}
+
+/* ── Experience count ──────────────────────────────────────── */
+
+.debug-exp {
+  font-size: 9px;
+  font-weight: 500;
+  color: #6fcf6f;
+  margin-left: auto;
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>S4 League 2D — Station-2 Touchdown</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="game-wrap">
+      <div id="debug-panel-left" class="debug-panel" hidden></div>
+      <div id="game-container">
+        <canvas id="game" width="1100" height="620" aria-label="Touchdown bots-only match on Station-2 inspired map"></canvas>
+        <div id="hud">
+          <div id="hud-score">
+            <span id="hud-blue">0</span>
+            <span id="hud-sep">:</span>
+            <span id="hud-red">0</span>
+          </div>
+          <div id="hud-mvp"></div>
+        </div>
+        <div id="hud-goal" hidden></div>
+      </div>
+      <div id="debug-panel-right" class="debug-panel" hidden></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="pip-watch">Watch in picture-in-picture</button>
+    </div>
+    <p class="hint">D — debug · R — restart</p>
+    <script type="module" src="./main.mjs"></script>
+  </body>
+</html>

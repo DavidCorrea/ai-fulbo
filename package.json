@@ -1,0 +1,9 @@
+{
+  "name": "s4league-2d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "dev": "python3 -m http.server 5173"
+  }
+}
